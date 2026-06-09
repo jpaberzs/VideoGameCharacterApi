@@ -1,19 +1,15 @@
 ﻿using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using VideoGameCharacterApi.Data;
+using VideoGameCharacterApi.Dtos;
 using VideoGameCharacterApi.Models;
 
 namespace VideoGameCharacterApi.Services
 {
-    public class VideoGameCharacterService : IVideoGameCharacterService
+    public class VideoGameCharacterService(AppDbContext dbContext) : IVideoGameCharacterService
     {
-        static List<Character> _characters = new List<Character> {
-            new Character { Id = 1, Name = "Mario", Game = "Super Mario Bros.", Role = "Protagonist" },
-            new Character { Id = 2, Name = "Link", Game = "The Legend of Zelda", Role = "Protagonist" },
-            new Character { Id = 3, Name = "Master Chief", Game = "Halo", Role = "Protagonist" },
-            new Character { Id = 4, Name = "Gerald", Game = "The Witcher", Role = "Protagonist" }
-        };
-
-        public Task<Character> AddCharacterAsync(Character character)
+        public Task<CharacterResponseDto> AddCharacterAsync(Character character)
         {
             throw new NotImplementedException();
         }
@@ -23,14 +19,31 @@ namespace VideoGameCharacterApi.Services
             throw new NotImplementedException();
         }
 
-        public async Task<List<Character>> GetAllCharactersAsync()
-            => await Task.FromResult(_characters);
+        public async Task<List<CharacterResponseDto>> GetAllCharactersAsync()
+            => await dbContext.Characters
+                .Select(c => new CharacterResponseDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,      
+                    Game = c.Game,
+                    Role = c.Role
+                })
+                .ToListAsync();
 
-        public async Task<Character?> GetCharacterByIdAsync(int id)
+        public async Task<CharacterResponseDto?> GetCharacterByIdAsync(int id)
         {
-            var result = _characters.FirstOrDefault(c => c.Id == id);
+            var result = await dbContext.Characters
+                .Where(c => c.Id == id)
+                .Select(c => new CharacterResponseDto
+                {
+                    Id = c.Id,
+                    Name = c.Name,
+                    Game = c.Game,
+                    Role = c.Role
+                })
+                .FirstOrDefaultAsync();
 
-            return await Task.FromResult(result);
+            return result;
         }
 
         public Task<bool> UpdateCharacterAsync(int id, Character character)
