@@ -7,8 +7,8 @@ namespace VideoGameCharacterApi.Services
     {
         Task<List<CharacterResponseDto>> GetAllCharactersAsync();
         Task<CharacterResponseDto?> GetCharacterByIdAsync(int id);
-        Task<CharacterResponseDto> AddCharacterAsync(Character character);
-        Task<bool> UpdateCharacterAsync(int id, Character character);
+        Task<CharacterResponseDto> AddCharacterAsync(CharacterCreateRequest character);
+        Task<bool> UpdateCharacterAsync(int id, CharacterUpdateRequest character);
         Task<bool> DeleteCharacterAsync(int id);
     }
 }

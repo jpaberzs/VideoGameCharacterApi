@@ -1,6 +1,4 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using VideoGameCharacterApi.Data;
 using VideoGameCharacterApi.Dtos;
 using VideoGameCharacterApi.Models;
@@ -9,14 +7,34 @@ namespace VideoGameCharacterApi.Services
 {
     public class VideoGameCharacterService(AppDbContext dbContext) : IVideoGameCharacterService
     {
-        public Task<CharacterResponseDto> AddCharacterAsync(Character character)
+        public async Task<CharacterResponseDto> AddCharacterAsync(CharacterCreateRequest character)
         {
-            throw new NotImplementedException();
+            var newCharacter = new Character
+            {
+                Name = character.Name,
+                Game = character.Game,
+                Role = character.Role
+            };
+            dbContext.Characters.Add(newCharacter);
+            await dbContext.SaveChangesAsync();
+            return new CharacterResponseDto
+            {
+                Id = newCharacter.Id,
+                Name = newCharacter.Name,
+                Game = newCharacter.Game,
+                Role = newCharacter.Role
+            };
         }
 
-        public Task<bool> DeleteCharacterAsync(int id)
+        public async Task<bool> DeleteCharacterAsync(int id)
         {
-            throw new NotImplementedException();
+            var characterToDelete = await dbContext.Characters.FindAsync(id);
+            if (characterToDelete is null) return false;
+
+            dbContext.Characters.Remove(characterToDelete);
+            await dbContext.SaveChangesAsync();
+
+            return true;
         }
 
         public async Task<List<CharacterResponseDto>> GetAllCharactersAsync()
@@ -46,9 +64,18 @@ namespace VideoGameCharacterApi.Services
             return result;
         }
 
-        public Task<bool> UpdateCharacterAsync(int id, Character character)
+        public async Task<bool> UpdateCharacterAsync(int id, CharacterUpdateRequest character)
         {
-            throw new NotImplementedException();
+            var existingCharacter = await dbContext.Characters.FindAsync(id);
+            if (existingCharacter is null) return false;
+
+            existingCharacter.Name = character.Name;
+            existingCharacter.Role = character.Role;
+            existingCharacter.Game = character.Game;
+
+            await dbContext.SaveChangesAsync();
+
+            return true;
         }
     }
 }
